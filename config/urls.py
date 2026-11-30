@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.shortcuts import redirect
-from django.urls import path
+from django.urls import include, path
 
 
 def admin_redirect(request):
@@ -26,4 +26,6 @@ def admin_redirect(request):
 urlpatterns = [
     path("", admin_redirect),
     path("admin/", admin.site.urls),
+    path("api/auths/v1/", include("apps.auths.urls")),
+    path("api/blog/v1/", include("apps.blog.urls")),
 ]

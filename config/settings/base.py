@@ -10,9 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 from django.urls import reverse_lazy
+
+from .conf import BLOG_ENV_ID, BLOG_REDIS_URL  # noqa: F401 (BLOG_ENV_ID is a setting)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -42,7 +45,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
     'apps.blog.apps.BlogConfig',
+    'apps.auths.apps.AuthsConfig',
 ]
 
 MIDDLEWARE = [
@@ -128,7 +133,47 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'blog.User'
-BLOG_ENV_ID = 'local'
+
+
+# REST API
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME = timedelta(days=1)
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+    # Closed by default: an endpoint for everyone sets its own permissions.
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': ACCESS_TOKEN_LIFETIME,
+    'REFRESH_TOKEN_LIFETIME': REFRESH_TOKEN_LIFETIME,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+
+# Redis: the cache and the Celery broker
+# https://docs.djangoproject.com/en/5.2/topics/cache/#redis
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': BLOG_REDIS_URL,
+    }
+}
+
+CELERY_BROKER_URL = BLOG_REDIS_URL
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# Fake sender address. Real emails are never sent (see settings/local.py).
+DEFAULT_FROM_EMAIL = 'noreply@blog.local'
 
 UNFOLD = {
     "SITE_TITLE": "Blog API",
