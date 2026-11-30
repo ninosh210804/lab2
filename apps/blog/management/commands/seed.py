@@ -11,6 +11,7 @@ from django.utils.text import slugify
 from faker import Faker
 
 from apps.blog.models import Category, Comment, Post, Tag, User
+from apps.blog.utils import unique_slug
 
 DEFAULT_USERS = 20
 DEFAULT_POSTS = 100
@@ -23,17 +24,6 @@ POST_DATE_RANGE_DAYS = 365
 EDITED_POST_PERCENT = 30
 EDITED_POST_MIN_DAYS = 1
 EDITED_POST_MAX_DAYS = 30
-
-
-def unique_slug(base: str, used: set[str]) -> str:
-    slug = base or "post"
-    candidate = slug
-    number = 2
-    while candidate in used:
-        candidate = f"{slug}-{number}"
-        number += 1
-    used.add(candidate)
-    return candidate
 
 
 class Command(BaseCommand):

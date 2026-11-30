@@ -1,0 +1,5 @@
+POSTS_PAGE_SIZE = 10
+
+CACHE_TIMEOUT = 10 * 60  # seconds
+CATEGORIES_CACHE_KEY = "categories"
+TAGS_CACHE_KEY = "tags"

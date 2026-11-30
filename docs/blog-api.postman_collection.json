@@ -1,0 +1,560 @@
+{
+    "info": {
+        "name": "Blog API",
+        "description": "Blog API (Homework 4). Run Register, then Login: the test script saves the tokens into the collection variables. Seeded users log in with the password from SEED_PASSWORD.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{access_token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "email",
+            "value": "new.user@example.com"
+        },
+        {
+            "key": "password",
+            "value": "Str0ng-Pass-9271"
+        },
+        {
+            "key": "access_token",
+            "value": ""
+        },
+        {
+            "key": "refresh_token",
+            "value": ""
+        },
+        {
+            "key": "post_id",
+            "value": "1"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auths",
+            "item": [
+                {
+                    "name": "Register",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/auths/v1/users/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auths",
+                                "v1",
+                                "users",
+                                "register"
+                            ]
+                        },
+                        "description": "Creates a user. The password goes in, never comes out. The email is saved in lower case.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"new.user@example.com\",\n    \"password\": \"Str0ng-Pass-9271\",\n    \"first_name\": \"New\",\n    \"last_name\": \"User\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/auths/v1/users/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auths",
+                                "v1",
+                                "users",
+                                "login"
+                            ]
+                        },
+                        "description": "The tokens are in the response HEADERS (X-Access-Token, X-Refresh-Token). The test script saves them into collection variables.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 and tokens in headers\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    pm.expect(pm.response.headers.has(\"X-Access-Token\")).to.be.true;",
+                                    "});",
+                                    "pm.collectionVariables.set(\"access_token\", pm.response.headers.get(\"X-Access-Token\"));",
+                                    "pm.collectionVariables.set(\"refresh_token\", pm.response.headers.get(\"X-Refresh-Token\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Refresh token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/auths/v1/token/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auths",
+                                "v1",
+                                "token",
+                                "refresh"
+                            ]
+                        },
+                        "description": "The new access token is in the X-Access-Token response header.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 and a new access token in the header\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    pm.expect(pm.response.headers.has(\"X-Access-Token\")).to.be.true;",
+                                    "});",
+                                    "pm.collectionVariables.set(\"access_token\", pm.response.headers.get(\"X-Access-Token\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Me (get)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/auths/v1/users/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auths",
+                                "v1",
+                                "users",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Me (change)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/auths/v1/users/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auths",
+                                "v1",
+                                "users",
+                                "me"
+                            ]
+                        },
+                        "description": "Changes only first_name and last_name. An email in the body is ignored.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"first_name\": \"Emily\",\n    \"last_name\": \"Johnson\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Blog",
+            "item": [
+                {
+                    "name": "Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "categories"
+                            ]
+                        },
+                        "description": "Cached in Redis for 10 minutes.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Tags",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/tags",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "tags"
+                            ]
+                        },
+                        "description": "Cached in Redis for 10 minutes.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Posts (list)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts?page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        },
+                        "description": "Published posts, newest first, 10 per page.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Posts (list by category)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts?category=django&page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts"
+                            ],
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "django"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Post (create)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts"
+                            ]
+                        },
+                        "description": "The author is the current user. The slug is made from the title. Saves the new id into {{post_id}}.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"My first API post\",\n    \"body\": \"Text of the post.\",\n    \"category\": 2,\n    \"tags\": [\n        1,\n        5\n    ],\n    \"status\": \"published\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+                                    "pm.collectionVariables.set(\"post_id\", pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Post (get)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts/{{post_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts",
+                                "{{post_id}}"
+                            ]
+                        },
+                        "description": "A draft is visible only to its author: send the Bearer token to see your own drafts."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Post (change)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts/{{post_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts",
+                                "{{post_id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"New title\",\n    \"status\": \"published\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Post (delete)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts/{{post_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts",
+                                "{{post_id}}"
+                            ]
+                        },
+                        "description": "The author or a staff user."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Comments (list)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts",
+                                "{{post_id}}",
+                                "comments"
+                            ]
+                        },
+                        "description": "Comments of a published post, oldest first.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Comment (create)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "blog",
+                                "v1",
+                                "posts",
+                                "{{post_id}}",
+                                "comments"
+                            ]
+                        },
+                        "description": "Sends an email to the post's author through Celery (printed in the worker terminal).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"body\": \"Great post!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
